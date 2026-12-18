@@ -1,5 +1,7 @@
 # Reversible dynamics of composites of any number of regular polygon systems
 
+[![Lean CI](https://github.com/Freeky7819/r42-polygons-k/actions/workflows/lean.yml/badge.svg)](https://github.com/Freeky7819/r42-polygons-k/actions/workflows/lean.yml)
+
 **Result.** Let A_1, …, A_k (any k ≥ 1) be regular polygon state spaces (generalized probabilistic
 theories) with n_1, …, n_k ≥ 4 vertices; different sizes are allowed. For *every* composite K with
 P_k ⊆ K ⊆ X_k — from the pure product vertices P_k to the maximal tensor product X_k, with no convexity
@@ -51,12 +53,27 @@ reversible g to permute P_k; a linear-dependence (fibre) lemma then gives the lo
 | `RELATED_WORK.md` | literature search and its scope |
 | `AI_USE.md` | how AI systems were used |
 
-## Reproduce
+## Reproducing
 
-```
+Run from the repository root with Bash, elan and Python 3. Elan reads `lean/lean-toolchain`.
+Lake builds missing dependencies from source if the Mathlib cache is unavailable.
+
+```bash
+set -eo pipefail
 cd lean
-lake exe cache get     # Mathlib v4.19.0 build cache
-lake build             # all modules; prints the axioms of the three theorems
+python3 ../ci/check_statements.py
+lake exe cache get || echo "Continuing without the Mathlib cache"
+lake build
+lake env lean ../ci/Audit.lean | python3 ../ci/check_axioms.py
+cd ..
+```
+
+For the numerical checks, run these commands from the repository root.
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python numerics/checks.py
 ```
 
 An independent rebuild from a fresh Lean 4.19.0 / Mathlib v4.19.0 installation (Linux) completed in
